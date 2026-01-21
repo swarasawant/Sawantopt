@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sawant Optician Login</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="logo">❤️</div>
+      <h2>Sawant Optician Login</h2>
+      <p class="sub">Welcome back! Please log in to continue</p>
+
+      <input type="email" id="email" placeholder="Email">
+      <input type="password" id="password" placeholder="Password">
+
+      <button onclick="login()">Login</button>
+
+      <p class="footer">© 2026 Sawant Optician</p>
+    </div>
+  </div>
+
+  <!-- 🔥 Firebase Auth -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword 
+    } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWAqg1pm-dmLXduDT0KLuYNBx63N8mlGI",
+      authDomain: "sawantoptician-3fed8.firebaseapp.com",
+      projectId: "sawantoptician-3fed8",
+      storageBucket: "sawantoptician-3fed8.firebasestorage.app",
+      messagingSenderId: "942841021005",
+      appId: "1:942841021005:web:9f31a89e683771bd129204"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.login = async function () {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        alert("Please enter email and password");
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        window.location.href = "dashboard.html";
+      } catch (error) {
+        alert("Login failed: " + error.message);
+      }
+    };
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>View Bill</title>
+  <style>
+    body { background:#f4f4f4; font-family:Arial; }
+    .container { width:850px; margin:20px auto; background:white; padding:20px; }
+  </style>
+</head>
+<body>
+
+<div class="container" id="billView"></div>
+
+<script>
+const bill = JSON.parse(localStorage.getItem("viewBill"));
+document.getElementById("billView").innerHTML = bill.html;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory Management - Sawant Optician</title>
+  <link rel="stylesheet" href="inventory.css">
+</head>
+<body>
+
+<header class="header">
+  <h2>📦 Inventory Management - Sawant Optician</h2>
+  <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+  <!-- BARCODE SCAN -->
+  <div class="scan-box">
+    <h3>🔍 Scan Frame Barcode</h3>
+    <input type="text" id="barcodeInput" placeholder="Scan barcode here" autofocus>
+    <small>Tip: Use USB barcode scanner or type & press Enter</small>
+  </div>
+
+  <!-- FRAME DETAILS -->
+  <div class="frame-details" id="frameDetails" style="display:none;">
+    <h3>Frame Details</h3>
+    <p><b>Barcode:</b> <span id="dBarcode"></span></p>
+    <p><b>Name:</b> <span id="dName"></span></p>
+    <p><b>Brand:</b> <span id="dBrand"></span></p>
+    <p><b>Price:</b> ₹ <span id="dPrice"></span></p>
+    <p><b>Stock Available:</b> <span id="dStock"></span></p>
+
+    <button onclick="sellFrame()">Sell 1 Frame</button>
+  </div>
+
+  <!-- ADD / UPDATE -->
+  <div class="add-box">
+    <h3>➕ Add / Update Frame</h3>
+    <input id="iBarcode" placeholder="Barcode">
+    <input id="iName" placeholder="Frame Name">
+    <input id="iBrand" placeholder="Brand">
+    <input id="iPrice" type="number" placeholder="Price">
+    <input id="iStock" type="number" placeholder="Stock">
+    <button onclick="saveFrame()">Save Frame</button>
+  </div>
+
+  <!-- INVENTORY TABLE -->
+  <h3>📋 Inventory List</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Barcode</th>
+        <th>Name</th>
+        <th>Brand</th>
+        <th>Price</th>
+        <th>Stock</th>
+      </tr>
+    </thead>
+    <tbody id="inventoryBody"></tbody>
+  </table>
+
+</div>
+
+<footer>
+  © 2026 Sawant Optician | Inventory System
+</footer>
+
+<script>
+let inventory = JSON.parse(localStorage.getItem("inventory")) || {};
+
+/* SAVE FRAME */
+function saveFrame() {
+  const b = iBarcode.value.trim();
+  if (!b) return alert("Barcode required");
+
+  inventory[b] = {
+    name: iName.value,
+    brand: iBrand.value,
+    price: Number(iPrice.value),
+    stock: Number(iStock.value)
+  };
+
+  localStorage.setItem("inventory", JSON.stringify(inventory));
+  renderTable();
+  clearInputs();
+}
+
+/* BARCODE SCAN */
+barcodeInput.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    const code = barcodeInput.value.trim();
+    barcodeInput.value = "";
+    showFrame(code);
+  }
+});
+
+function showFrame(code) {
+  const f = inventory[code];
+  if (!f) {
+    alert("❌ Frame not found");
+    return;
+  }
+
+  frameDetails.style.display = "block";
+  dBarcode.innerText = code;
+  dName.innerText = f.name;
+  dBrand.innerText = f.brand;
+  dPrice.innerText = f.price;
+  dStock.innerText = f.stock;
+}
+
+/* SELL FRAME */
+function sellFrame() {
+  const code = dBarcode.innerText;
+  if (inventory[code].stock <= 0) {
+    alert("❌ Out of stock");
+    return;
+  }
+
+  inventory[code].stock -= 1;
+  localStorage.setItem("inventory", JSON.stringify(inventory));
+
+  dStock.innerText = inventory[code].stock;
+  renderTable();
+
+  alert("✅ Stock reduced by 1");
+}
+
+/* TABLE */
+function renderTable() {
+  inventoryBody.innerHTML = "";
+  for (let b in inventory) {
+    const f = inventory[b];
+    inventoryBody.innerHTML += `
+      <tr>
+        <td>${b}</td>
+        <td>${f.name}</td>
+        <td>${f.brand}</td>
+        <td>${f.price}</td>
+        <td>${f.stock}</td>
+      </tr>`;
+  }
+}
+
+function clearInputs() {
+  iBarcode.value = "";
+  iName.value = "";
+  iBrand.value = "";
+  iPrice.value = "";
+  iStock.value = "";
+}
+
+renderTable();
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+  }
+});
+
+</script>
+
+</body>
+</html>

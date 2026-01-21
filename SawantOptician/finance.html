@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Finance Monitor - Sawant Optician</title>
+  <link rel="stylesheet" href="finance.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="title">
+    🤲 <b>Finance Monitor — Sawant Optician</b>
+    <div class="subtitle">Track income, expenses and profit — local only (stored in your browser)</div>
+  </div>
+  <div class="header-actions">
+    <a href="dashboard.html" class="btn gold">← Dashboard</a>
+    <button class="btn gold" onclick="exportExcel()">Export Excel</button>
+    <button class="btn gold" onclick="exportPDF()">Export PDF</button>
+  </div>
+</header>
+
+<!-- SUMMARY CARDS -->
+<section class="summary-cards">
+  <div class="card">
+    <h4>Total Income (₹)</h4>
+    <p id="totalIncome">0.00</p>
+    <span>Enter individual monthly incomes below</span>
+  </div>
+  <div class="card">
+    <h4>Total Expenses (₹)</h4>
+    <p id="totalExpenses">0.00</p>
+    <span>Expenses stored locally</span>
+  </div>
+  <div class="card">
+    <h4>Net Profit (₹)</h4>
+    <p id="netProfit">0.00</p>
+    <span>Income − Expenses</span>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<section class="main">
+
+  <!-- LEFT -->
+  <div class="panel">
+    <h3>Add / Edit Monthly Record</h3>
+
+    <select id="month">
+      <option value="">-- Select Month --</option>
+      <option value="Jan">January</option>
+      <option value="Feb">February</option>
+      <option value="Mar">March</option>
+      <option value="Apr">April</option>
+      <option value="May">May</option>
+      <option value="Jun">June</option>
+      <option value="Jul">July</option>
+      <option value="Aug">August</option>
+      <option value="Sep">September</option>
+      <option value="Oct">October</option>
+      <option value="Nov">November</option>
+      <option value="Dec">December</option>
+    </select>
+
+    <input type="number" id="income" placeholder="Income (₹)">
+    <input type="number" id="expenses" placeholder="Expenses (₹)">
+
+    <div class="form-actions">
+      <button onclick="saveRecord()" class="btn gold">Save / Update</button>
+      <button onclick="clearForm()" class="btn gray">Clear</button>
+    </div>
+
+    <p class="tip">
+      Tip: Choose month then save. Records persist locally (in this browser).
+    </p>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="panel">
+    <h3>Income vs Expenses (Monthly)</h3>
+    <canvas id="chart"></canvas>
+  </div>
+
+</section>
+
+<!-- TABLE -->
+<section class="panel full">
+  <h3>Monthly Summary</h3>
+
+  <table id="summaryTable">
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Income (₹)</th>
+        <th>Expenses (₹)</th>
+        <th>Profit (₹)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<footer>
+  © 2026 Sawant Optician — Finance Monitor (Local)
+</footer>
+
+<!-- LIBRARIES -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+let data = JSON.parse(localStorage.getItem("financeData")) || {};
+const ctx = document.getElementById("chart");
+
+const chart = new Chart(ctx, {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      { label: "Income", borderColor: "green", data: [] },
+      { label: "Expenses", borderColor: "red", data: [] }
+    ]
+  }
+});
+
+function saveRecord() {
+  const month = monthInput.value;
+  const income = Number(incomeInput.value || 0);
+  const expenses = Number(expensesInput.value || 0);
+
+  if (!month) return alert("Select month");
+
+  data[month] = { income, expenses };
+  localStorage.setItem("financeData", JSON.stringify(data));
+  render();
+  clearForm();
+}
+
+function clearForm() {
+  monthInput.value = "";
+  incomeInput.value = "";
+  expensesInput.value = "";
+}
+
+function render() {
+  const tbody = document.querySelector("tbody");
+  tbody.innerHTML = "";
+
+  let totalIncome = 0, totalExpenses = 0;
+  const labels = [], incomeArr = [], expenseArr = [];
+
+  for (let m in data) {
+    const p = data[m].income - data[m].expenses;
+    totalIncome += data[m].income;
+    totalExpenses += data[m].expenses;
+
+    labels.push(m);
+    incomeArr.push(data[m].income);
+    expenseArr.push(data[m].expenses);
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${m}</td>
+        <td>${data[m].income}</td>
+        <td>${data[m].expenses}</td>
+        <td>${p}</td>
+        <td><button onclick="deleteRow('${m}')">❌</button></td>
+      </tr>`;
+  }
+
+  totalIncomeEl.innerText = totalIncome.toFixed(2);
+  totalExpensesEl.innerText = totalExpenses.toFixed(2);
+  netProfitEl.innerText = (totalIncome - totalExpenses).toFixed(2);
+
+  chart.data.labels = labels;
+  chart.data.datasets[0].data = incomeArr;
+  chart.data.datasets[1].data = expenseArr;
+  chart.update();
+}
+
+function deleteRow(m) {
+  delete data[m];
+  localStorage.setItem("financeData", JSON.stringify(data));
+  render();
+}
+
+/* EXPORTS */
+function exportExcel() {
+  const table = document.getElementById("summaryTable");
+  const wb = XLSX.utils.table_to_book(table, { sheet: "Finance" });
+  XLSX.writeFile(wb, "Finance_Monitor.xlsx");
+}
+
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.text("Finance Monitor - Sawant Optician", 14, 15);
+  doc.autoTable({ html: "#summaryTable", startY: 25 });
+  doc.save("Finance_Monitor.pdf");
+}
+
+/* ELEMENT SHORTCUTS */
+const monthInput = document.getElementById("month");
+const incomeInput = document.getElementById("income");
+const expensesInput = document.getElementById("expenses");
+const totalIncomeEl = document.getElementById("totalIncome");
+const totalExpensesEl = document.getElementById("totalExpenses");
+const netProfitEl = document.getElementById("netProfit");
+
+render();
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+  }
+});
+
+</script>
+
+</body>
+</html>

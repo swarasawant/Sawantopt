@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All Bill Records</title>
+<link rel="stylesheet" href="bill.css">
+<button onclick="location.href='dashboard.html'">⬅ Dashboard</button>
+</head>
+
+<body>
+
+<h2 style="text-align:center">📋 All Bill Records</h2>
+
+<table border="1" width="100%" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Bill No</th>
+      <th>Date</th>
+      <th>Name</th>
+      <th>Contact</th>
+      <th>Total ₹</th>
+      <th>Advance ₹</th>
+      <th>Balance ₹</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="billTable"></tbody>
+</table>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import {
+  getFirestore, collection, getDocs, doc, updateDoc, deleteDoc
+} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCWAqg1pm-dmLXduDT0KLuYNBx63N8mlGI",
+  authDomain: "sawantoptician-3fed8.firebaseapp.com",
+  projectId: "sawantoptician-3fed8",
+  storageBucket: "sawantoptician-3fed8.firebasestorage.app",
+  messagingSenderId: "942841021005",
+  appId: "1:942841021005:web:9f31a89e683771bd129204"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const tbody = document.querySelector("tbody");
+
+/* ================= LOAD BILLS ================= */
+async function loadBills() {
+  tbody.innerHTML = "";
+  const snap = await getDocs(collection(db, "bills"));
+
+  snap.forEach(docSnap => {
+    const b = docSnap.data();
+    const id = docSnap.id;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${b.billNo}</td>
+        <td>${b.date}</td>
+        <td>${b.name}</td>
+        <td>${b.contact}</td>
+        <td>₹${b.total}</td>
+        <td>₹${b.advance}</td>
+        <td>₹${b.balance}</td>
+        <td>
+          <select onchange="updateStatus('${id}', this.value)">
+            <option ${b.status=="Pending"?"selected":""}>Pending</option>
+            <option ${b.status=="Completed"?"selected":""}>Completed</option>
+            <option ${b.status=="Cancelled"?"selected":""}>Cancelled</option>
+          </select>
+        </td>
+        <td>
+          <button onclick="viewBill('${id}')">View</button>
+          <button onclick="updateBill('${id}')">Update</button>
+          <button onclick="deleteBill('${id}')">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+loadBills();
+
+/* ================= ACTIONS ================= */
+window.viewBill = id => {
+  location.href = `bill.html?mode=view&id=${id}`;
+};
+
+window.updateBill = id => {
+  location.href = `bill.html?mode=update&id=${id}`;
+};
+
+window.updateStatus = async (id, status) => {
+  await updateDoc(doc(db, "bills", id), { status });
+};
+
+window.deleteBill = async id => {
+  if (!confirm("Delete this bill?")) return;
+  await deleteDoc(doc(db, "bills", id));
+  loadBills();
+  
+};
+</script>
+
+</body>
+</html>

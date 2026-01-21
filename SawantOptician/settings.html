@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings - Sawant Optician</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+
+<header class="header">
+  <h2>⚙️ Settings - Sawant Optician</h2>
+  <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+  <form id="settingsForm">
+
+    <!-- PROFILE -->
+    <h3>👤 Profile Settings</h3>
+    <input id="ownerName" placeholder="Owner Name">
+    <input id="shopName" placeholder="Shop Name">
+    <input id="contact" placeholder="Contact Number">
+    <input id="email" placeholder="Email">
+    <textarea id="address" placeholder="Shop Address"></textarea>
+
+    <!-- BILLING -->
+    <h3>🧾 Billing Preferences</h3>
+    <textarea id="defaultNote" placeholder="Default Bill Note"></textarea>
+    <input id="footerMsg" placeholder="Footer Message">
+    <input id="taxPercent" type="number" placeholder="Tax Percentage (%)">
+    <label>
+      <input type="checkbox" id="showTax"> Show tax section on bills
+    </label>
+
+    <!-- FINANCIAL -->
+    <h3>💰 Financial Settings</h3>
+    <select id="currency">
+      <option value="₹">₹ INR</option>
+      <option value="$">$ USD</option>
+      <option value="€">€ EUR</option>
+    </select>
+    <input id="monthlyLimit" type="number" placeholder="Monthly Expense Limit">
+
+    <!-- APPEARANCE -->
+    <h3>🎨 Appearance</h3>
+    <select id="theme">
+      <option value="gold">Gold</option>
+      <option value="blue">Blue</option>
+      <option value="dark">Dark</option>
+    </select>
+
+    <!-- SECURITY -->
+    <h3>🔐 Security</h3>
+    <input type="password" placeholder="Current Password">
+    <input type="password" placeholder="New Password">
+    <input type="password" placeholder="Confirm New Password">
+    <label>
+      <input type="checkbox"> Enable auto logout after inactivity
+    </label>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <button type="button" onclick="saveSettings()" class="gold">💾 Save Settings</button>
+      <button type="button" onclick="resetSettings()" class="gray">↺ Reset to Default</button>
+      <button type="button" onclick="clearAll()" class="danger">🗑 Clear All Data</button>
+    </div>
+
+  </form>
+
+</div>
+
+<footer>
+  © 2026 Sawant Optician | Settings Panel
+</footer>
+
+<script>
+function saveSettings() {
+  const settings = {
+    ownerName: ownerName.value,
+    shopName: shopName.value,
+    contact: contact.value,
+    email: email.value,
+    address: address.value,
+    defaultNote: defaultNote.value,
+    footerMsg: footerMsg.value,
+    taxPercent: taxPercent.value,
+    showTax: showTax.checked,
+    currency: currency.value,
+    monthlyLimit: monthlyLimit.value,
+    theme: theme.value
+  };
+
+  localStorage.setItem("settings", JSON.stringify(settings));
+  alert("✅ Settings saved");
+}
+
+function loadSettings() {
+  const s = JSON.parse(localStorage.getItem("settings"));
+  if (!s) return;
+
+  ownerName.value = s.ownerName || "";
+  shopName.value = s.shopName || "";
+  contact.value = s.contact || "";
+  email.value = s.email || "";
+  address.value = s.address || "";
+  defaultNote.value = s.defaultNote || "";
+  footerMsg.value = s.footerMsg || "";
+  taxPercent.value = s.taxPercent || "";
+  showTax.checked = s.showTax || false;
+  currency.value = s.currency || "₹";
+  monthlyLimit.value = s.monthlyLimit || "";
+  theme.value = s.theme || "gold";
+}
+
+function resetSettings() {
+  document.getElementById("settingsForm").reset();
+}
+
+function clearAll() {
+  if (confirm("⚠️ This will clear ALL app data. Continue?")) {
+    localStorage.clear();
+    alert("All data cleared");
+    location.reload();
+  }
+}
+
+loadSettings();
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+  }
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sawant Optician Invoice</title>
+<link rel="stylesheet" href="bill.css">
+</head>
+
+<body>
+
+<div class="bill-container" id="bill">
+
+  <!-- HEADER -->
+  <div class="bill-header">
+    <h1>सावंत ऑप्टिशियन</h1>
+    <p><b>Eye Care & Optical Solutions</b></p>
+    <p>Desai Hospital Samor, Doctors Colony, Gadhinglaj</p>
+    <p>📞 7499207571 / 9823802576 | Sunday Closed</p>
+  </div>
+
+  <div class="hr"></div>
+
+  <!-- BASIC INFO -->
+  <div class="grid-2">
+    <div>
+      <label>Bill No:</label>
+      <input type="text" id="billNo">
+    </div>
+    <div>
+      <label>Date:</label>
+      <input type="date" id="billDate">
+    </div>
+
+    <div>
+      <label>Name:</label>
+      <input type="text" id="customerName">
+    </div>
+    <div>
+      <label>Age:</label>
+      <select id="age"></select>
+    </div>
+
+    <div>
+      <label>Address:</label>
+      <input type="text" id="address">
+    </div>
+    <div>
+      <label>Contact:</label>
+      <input type="text" id="contact" maxlength="10">
+    </div>
+  </div>
+
+  <!-- EYE POWER DETAILS -->
+  <h3 class="section-title">👁 Eye Power Details</h3>
+
+  <div class="eye-section">
+
+    <!-- RIGHT EYE -->
+    <div class="eye-box">
+      <h4>Right Eye</h4>
+      <table class="eye-table">
+        <tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>VA</th></tr>
+        <tr>
+          <td>Dist</td>
+          <td><select id="right-dist-sph" class="sph-dist"></select></td>
+          <td><select id="right-dist-cyl" class="cyl"></select></td>
+          <td><select id="right-dist-axis" class="axis"></select></td>
+          <td>
+            <select id="right-dist-va">
+              <option>6/60</option><option>6/36</option><option>6/24</option>
+              <option>6/18</option><option>6/12</option><option>6/9</option><option>6/6</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>Near</td>
+          <td><select id="right-near-sph" class="sph-near"></select></td>
+          <td><select id="right-near-cyl" class="cyl"></select></td>
+          <td><select id="right-near-axis" class="axis"></select></td>
+          <td>
+            <select id="right-near-va">
+              <option>N-6</option><option>N-8</option><option>N-10</option>
+              <option>N-12</option><option>N-18</option><option>N-24</option><option>N-36</option>
+            </select>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- LEFT EYE -->
+    <div class="eye-box">
+      <h4>Left Eye</h4>
+      <table class="eye-table">
+        <tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>VA</th></tr>
+        <tr>
+          <td>Dist</td>
+          <td><select id="left-dist-sph" class="sph-dist"></select></td>
+          <td><select id="left-dist-cyl" class="cyl"></select></td>
+          <td><select id="left-dist-axis" class="axis"></select></td>
+          <td>
+            <select id="left-dist-va">
+              <option>6/60</option><option>6/36</option><option>6/24</option>
+              <option>6/18</option><option>6/12</option><option>6/9</option><option>6/6</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>Near</td>
+          <td><select id="left-near-sph" class="sph-near"></select></td>
+          <td><select id="left-near-cyl" class="cyl"></select></td>
+          <td><select id="left-near-axis" class="axis"></select></td>
+          <td>
+            <select id="left-near-va">
+              <option>N-6</option><option>N-8</option><option>N-10</option>
+              <option>N-12</option><option>N-18</option><option>N-24</option><option>N-36</option>
+            </select>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- GOODS -->
+  <h3 class="section-title">🛒 Description of Goods</h3>
+ <table class="goods-table">
+  <tr>
+    <th>Description</th>
+    <th>Amount (₹)</th>
+  </tr>
+
+  <!-- FRAME -->
+  <tr>
+    <td>
+      <input list="frameTypes" id="frameType" placeholder="Select or type frame">
+      <datalist id="frameTypes">
+        <option value="Full Rim">
+        <option value="Half Rim / Semi-Rimless">
+        <option value="Rimless">
+        <option value="Supra">
+        <option value="Metal">
+        <option value="Plastic">
+        <option value="Acetate">
+        <option value="Round">
+        <option value="Square">
+        <option value="Rectangle">
+        <option value="Oval">
+        <option value="Cat-Eye">
+        <option value="Aviator">
+        <option value="Wrap-Around">
+        <option value="Sports">
+        <option value="Folding">
+        <option value="Oversized">
+        <option value="Transparent / Clear">
+        <option value="Straight Temple">
+        <option value="Cable Temple">
+        <option value="Spring-Hinge">
+        <option value="Low-Bridge Fit">
+        <option value="High-Bridge Fit">
+        <option value="Kids Frame">
+        <option value="Unisex Frame">
+      </datalist>
+    </td>
+    <td>
+      <input type="number" id="frameAmt" value="0">
+    </td>
+  </tr>
+
+  <!-- LENSES -->
+  <tr>
+    <td>
+      <input list="lensTypes" id="lensType" placeholder="Select or type lenses">
+      <datalist id="lensTypes">
+        <option value="Glass">
+        <option value="Fiber">
+        <option value="ARC Coating">
+        <option value="Blue Cut">
+        <option value="O2 Blue Block">
+        <option value="Marie Bluecut">
+        <option value="Marie Gold">
+        <option value="CR HC">
+        <option value="CR HC KT">
+        <option value="CR PGKT">
+        <option value="CR Progressive">
+        <option value="ARC Progressive">
+        <option value="PG Progressive">
+        <option value="Bluecut Progressive">
+        <option value="Single Vision">
+        <option value="Bifocal">
+        <option value="Photochromic">
+        <option value="Anti-Glare">
+        <option value="UV Protection">
+      </datalist>
+    </td>
+    <td>
+      <input type="number" id="lensAmt" value="0">
+    </td>
+  </tr>
+</table>
+
+
+  <!-- TOTAL -->
+  <div class="total-grid">
+    <div><label>Total ₹</label><input id="total" readonly></div>
+    <div><label>Advance ₹</label><input type="number" id="advance" value="0"></div>
+    <div><label>Balance ₹</label><input id="balance" readonly></div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button class="save-btn" onclick="saveBill()">💾 Save</button>
+    <button class="print-btn" onclick="window.print()">🖨 Print</button>
+  </div>
+
+  <p class="note">
+    Order once placed cannot be changed or cancelled.
+    Customer Frames Have Their Own Risk of Any Damage at The Time of Fitting / Adjustment Too.<br><br>
+    <b>Thank you, Visit again 🙏</b>
+  </p>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCWAqg1pm-dmLXduDT0KLuYNBx63N8mlGI",
+  authDomain: "sawantoptician-3fed8.firebaseapp.com",
+  projectId: "sawantoptician-3fed8",
+  storageBucket: "sawantoptician-3fed8.firebasestorage.app",
+  messagingSenderId: "942841021005",
+  appId: "1:942841021005:web:9f31a89e683771bd129204"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const params = new URLSearchParams(location.search);
+const mode = params.get("mode") || "new";
+const docId = params.get("id");
+
+/* INIT */
+(async function init(){
+  for(let i=1;i<=100;i++) age.innerHTML += `<option>${i}</option>`;
+  fillDropdowns();
+  billDate.value = new Date().toISOString().split("T")[0];
+
+  if(mode !== "new"){
+    const snap = await getDoc(doc(db,"bills",docId));
+    const b = snap.data();
+
+    billNo.value=b.billNo;
+    billDate.value=b.date;
+    customerName.value=b.name;
+    age.value = b.age || 1;
+    address.value=b.address;
+    contact.value=b.contact;
+    frameAmt.value=b.frame;
+    lensAmt.value=b.lens;
+    advance.value=b.advance;
+    frameType.value = b.frameType || "";
+    lensType.value = b.lensType || "";
+    calculate();
+
+    if(b.eyePower){
+      Object.entries(b.eyePower).forEach(([eye,data])=>{
+        Object.entries(data).forEach(([type,v])=>{
+          document.getElementById(`${eye}-${type}-sph`).value=v.sph;
+          document.getElementById(`${eye}-${type}-cyl`).value=v.cyl;
+          document.getElementById(`${eye}-${type}-axis`).value=v.axis;
+          document.getElementById(`${eye}-${type}-va`).value=v.va;
+        });
+      });
+    }
+
+    if(mode==="view"){
+      document.querySelectorAll("input,select,button.save-btn").forEach(e=>e.disabled=true);
+    }
+  }
+})();
+
+/* SAVE */
+window.saveBill = async ()=>{
+  const billData={
+    billNo:Number(billNo.value),
+    date:billDate.value,
+    name:customerName.value,
+    age: age.value,
+    address:address.value,
+    contact:contact.value,
+    eyePower:{
+      right:{dist:getEye("right","dist"),near:getEye("right","near")},
+      left:{dist:getEye("left","dist"),near:getEye("left","near")}
+    },
+    frameType: frameType.value || "",
+    lensType: lensType.value || "",
+    frame: +frameAmt.value || 0,
+    lens: +lensAmt.value || 0,
+    total:+total.value,
+    advance:+advance.value,
+    balance:+balance.value,
+    status:balance.value==0?"Completed":"Pending",
+    createdAt:serverTimestamp()
+  };
+
+  if(mode==="update"){
+    await updateDoc(doc(db,"bills",docId),billData);
+    alert("Bill updated");
+  }else{
+    await addDoc(collection(db,"bills"),billData);
+   alert("Bill saved successfully");
+   window.location.href = "dashboard.html";
+  }
+};
+
+/* HELPERS */
+function getEye(eye,type){
+  return {
+    sph:document.getElementById(`${eye}-${type}-sph`).value,
+    cyl:document.getElementById(`${eye}-${type}-cyl`).value,
+    axis:document.getElementById(`${eye}-${type}-axis`).value,
+    va:document.getElementById(`${eye}-${type}-va`).value
+  };
+}
+function calculate(){
+  total.value=(+frameAmt.value||0)+(+lensAmt.value||0);
+  balance.value=total.value-(+advance.value||0);
+}
+frameAmt.oninput=lensAmt.oninput=advance.oninput=calculate;
+
+function fillDropdowns(){
+  document.querySelectorAll(".sph-dist").forEach(s=>{
+    s.innerHTML="<option>Plano</option>";
+    for(let i=0.25;i<=20;i+=0.25)s.innerHTML+=`<option>+${i.toFixed(2)}</option><option>-${i.toFixed(2)}</option>`;
+  });
+  document.querySelectorAll(".sph-near").forEach(s=>{
+    s.innerHTML="<option>NA</option>";
+    for(let i=0.25;i<=3;i+=0.25)s.innerHTML+=`<option>+${i.toFixed(2)}</option><option>-${i.toFixed(2)}</option>`;
+  });
+  document.querySelectorAll(".cyl").forEach(c=>{
+    c.innerHTML="<option>NA</option>";
+    for(let i=0.25;i<=6;i+=0.25)c.innerHTML+=`<option>+${i.toFixed(2)}</option><option>-${i.toFixed(2)}</option>`;
+  });
+  document.querySelectorAll(".axis").forEach(a=>{
+    a.innerHTML="<option>NA</option>";
+    for(let i=0;i<=180;i++)a.innerHTML+=`<option>${i}°</option>`;
+  });
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+  }
+});
+
+</script>
+</body>
+</html>

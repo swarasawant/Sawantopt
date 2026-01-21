@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sawant Optician – Reports</title>
+<link rel="stylesheet" href="bill.css">
+</head>
+
+<body>
+
+<h2 style="text-align:center;">📊 Reports</h2>
+
+<!-- SUMMARY CARDS -->
+<div style="display:flex; gap:20px; justify-content:center; margin:20px 0;">
+  <div class="card">
+    <h3>Total Bills</h3>
+    <p id="totalBills">0</p>
+  </div>
+  <div class="card">
+    <h3>Total Income (₹)</h3>
+    <p id="totalIncome">0</p>
+  </div>
+  <div class="card">
+    <h3>Pending Deliveries</h3>
+    <p id="pendingDeliveries">0</p>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div style="width:90%; margin:30px auto;">
+  <h3 style="text-align:center;">📅 Daily Income (Last 30 Days)</h3>
+  <canvas id="dailyChart"></canvas>
+</div>
+
+<div style="width:90%; margin:40px auto;">
+  <h3 style="text-align:center;">📊 Monthly Income</h3>
+  <canvas id="monthlyChart"></canvas>
+</div>
+
+<!-- SUMMARY TABLE -->
+<table class="goods-table">
+  <thead>
+    <tr>
+      <th>Bill No</th>
+      <th>Date</th>
+      <th>Name</th>
+      <th>Contact</th>
+      <th>Total ₹</th>
+      <th>Advance ₹</th>
+      <th>Balance ₹</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody id="reportRows"></tbody>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  query,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+/* FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyCWAqg1pm-dmLXduDT0KLuYNBx63N8mlGI",
+  authDomain: "sawantoptician-3fed8.firebaseapp.com",
+  projectId: "sawantoptician-3fed8",
+  storageBucket: "sawantoptician-3fed8.firebasestorage.app",
+  messagingSenderId: "942841021005",
+  appId: "1:942841021005:web:9f31a89e683771bd129204"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const billsRef = collection(db, "bills");
+
+/* ================= REPORTS ================= */
+async function loadReports() {
+  const q = query(billsRef, orderBy("billNo", "desc"));
+  const snap = await getDocs(q);
+
+  let totalBills = 0;
+  let totalIncome = 0;
+  let pending = 0;
+  const bills = [];
+
+  const tbody = document.getElementById("reportRows");
+  tbody.innerHTML = "";
+
+  snap.forEach(docSnap => {
+    const b = docSnap.data();
+    bills.push(b);
+
+    totalBills++;
+
+    // ✅ Income only from COMPLETED bills
+    if (b.status === "Completed") {
+      totalIncome += Number(b.total || 0);
+    }
+
+    if (b.status === "Pending") pending++;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${b.billNo}</td>
+        <td>${b.date}</td>
+        <td>${b.name}</td>
+        <td>${b.contact || ""}</td>
+        <td>₹${b.total}</td>
+        <td>₹${b.advance}</td>
+        <td>₹${b.balance}</td>
+        <td>${b.status}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("totalBills").innerText = totalBills;
+  document.getElementById("totalIncome").innerText = "₹" + totalIncome;
+  document.getElementById("pendingDeliveries").innerText = pending;
+
+  renderCharts(bills);
+}
+
+/* ================= CHARTS ================= */
+
+function formatDate(d) {
+  return d.toISOString().split("T")[0];
+}
+
+function getLast30Days() {
+  let days = [];
+  for (let i = 29; i >= 0; i--) {
+    let d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(formatDate(d));
+  }
+  return days;
+}
+
+function renderCharts(bills) {
+
+  /* DAILY INCOME */
+  const days = getLast30Days();
+  const dailyIncome = new Array(30).fill(0);
+
+  bills.forEach(b => {
+    if (b.status !== "Completed" || !b.createdAt) return;
+
+    const billDate = b.createdAt.toDate().toISOString().split("T")[0];
+    const index = days.indexOf(billDate);
+
+    if (index > -1) {
+      dailyIncome[index] += Number(b.total || 0);
+    }
+  });
+
+  new Chart(document.getElementById("dailyChart"), {
+    type: "line",
+    data: {
+      labels: days,
+      datasets: [{
+        label: "Income ₹",
+        data: dailyIncome,
+        tension: 0.3
+      }]
+    }
+  });
+
+  /* MONTHLY INCOME */
+  const monthMap = {};
+
+  bills.forEach(b => {
+    if (b.status !== "Completed" || !b.createdAt) return;
+
+    const d = b.createdAt.toDate();
+    const key = d.getFullYear() + "-" + (d.getMonth() + 1);
+
+    monthMap[key] = (monthMap[key] || 0) + Number(b.total || 0);
+  });
+
+  new Chart(document.getElementById("monthlyChart"), {
+    type: "bar",
+    data: {
+      labels: Object.keys(monthMap),
+      datasets: [{
+        label: "Monthly Income ₹",
+        data: Object.values(monthMap)
+      }]
+    }
+  });
+}
+
+loadReports();
+</script>
+
+</body>
+</html>

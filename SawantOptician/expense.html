@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Expense Tracker - Sawant Optician</title>
+  <link rel="stylesheet" href="expense.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <h2>💰 Expense Tracker - Sawant Optician</h2>
+  <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+</header>
+
+<!-- MAIN CARD -->
+<div class="container">
+
+  <h3>Record Daily Expenses</h3>
+
+  <!-- INPUT ROW -->
+  <div class="input-row">
+    <input type="date" id="date">
+    <input type="text" id="desc" placeholder="Description">
+    <input type="number" id="amount" placeholder="Amount (₹)">
+    <select id="category">
+      <option>Rent</option>
+      <option>Electricity</option>
+      <option>Salary</option>
+      <option>Purchase</option>
+      <option>Other</option>
+    </select>
+    <button onclick="addExpense()">+ Add</button>
+  </div>
+
+  <!-- TABLE -->
+  <table id="expenseTable">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>Amount (₹)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="expenseBody"></tbody>
+  </table>
+
+  <div class="total">
+    Total: ₹ <span id="total">0</span>
+  </div>
+
+  <!-- EXPORT BUTTONS -->
+  <div class="export">
+    <button class="dark" onclick="exportExcel()">📊 Export Excel</button>
+    <button class="dark" onclick="exportPDF()">📄 Export PDF</button>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 Sawant Optician | Expense Management System
+</footer>
+
+<!-- EXPORT LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+<!-- SCRIPT -->
+<script>
+let total = 0;
+
+function addExpense() {
+  const date = document.getElementById("date").value;
+  const desc = document.getElementById("desc").value;
+  const amount = Number(document.getElementById("amount").value);
+  const category = document.getElementById("category").value;
+
+  if (!date || !desc || !amount) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td>${date}</td>
+    <td>${desc}</td>
+    <td>${category}</td>
+    <td>${amount}</td>
+    <td><button onclick="removeExpense(this, ${amount})">❌</button></td>
+  `;
+
+  document.getElementById("expenseBody").appendChild(row);
+  total += amount;
+  document.getElementById("total").innerText = total;
+
+  document.getElementById("desc").value = "";
+  document.getElementById("amount").value = "";
+}
+
+function removeExpense(btn, amt) {
+  btn.parentElement.parentElement.remove();
+  total -= amt;
+  document.getElementById("total").innerText = total;
+}
+
+/* EXPORT TO EXCEL */
+function exportExcel() {
+  const table = document.getElementById("expenseTable");
+  const wb = XLSX.utils.table_to_book(table, { sheet: "Expenses" });
+  XLSX.writeFile(wb, "Sawant_Optician_Expenses.xlsx");
+}
+
+/* EXPORT TO PDF */
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.text("Sawant Optician - Expense Report", 14, 15);
+
+  doc.autoTable({
+    html: "#expenseTable",
+    startY: 25,
+    styles: { halign: "center" },
+    headStyles: { fillColor: [50, 50, 50] }
+  });
+
+  doc.text(`Total Expense: ₹ ${total}`, 14, doc.lastAutoTable.finalY + 10);
+  doc.save("Sawant_Optician_Expenses.pdf");
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+  }
+});
+
+</script>
+
+</body>
+</html>

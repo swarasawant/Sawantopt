@@ -1,0 +1,271 @@
+/* ===============================
+   GLOBAL RESET
+================================ */
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #eef3fa;
+}
+
+/* ===============================
+   BILL CONTAINER
+================================ */
+.bill-container {
+  width: 900px;
+  max-width: 100%;
+  margin: auto;
+  background: #fff;
+  border: 2px solid #e53935;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+/* ===============================
+   HEADER
+================================ */
+.bill-header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.bill-header img {
+  height: 60px;
+  margin-bottom: 6px;
+}
+
+.bill-header h1 {
+  margin: 4px 0;
+  color: #e53935;
+  font-size: 26px;
+}
+
+.bill-header p {
+  margin: 2px 0;
+  font-size: 13px;
+}
+
+.hr {
+  border-top: 2px solid #e53935;
+  margin: 10px 0;
+}
+
+/* ===============================
+   FORM LAYOUT
+================================ */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+}
+
+label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+input,
+select {
+  width: 100%;
+  height: 32px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1.4px solid #555;
+  font-size: 14px;
+  background: #fff;
+}
+
+/* ===============================
+   EYE POWER SECTION
+================================ */
+.section-title {
+  margin: 14px 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.eye-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.eye-box {
+  border: 2px solid #e53935;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.eye-box h4 {
+  margin: 0 0 6px;
+}
+
+.eye-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.eye-table th,
+.eye-table td {
+  border: 1.4px solid #e53935;
+  padding: 4px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.eye-table th {
+  background: #fdecec;
+}
+
+/* ===============================
+   GOODS TABLE
+================================ */
+.goods-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+}
+
+.goods-table th,
+.goods-table td {
+  border: 1.4px solid #e53935;
+  padding: 6px;
+}
+
+.goods-table th {
+  background: #fdecec;
+  font-size: 14px;
+}
+
+/* ===============================
+   TOTALS
+================================ */
+.total-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.total-grid label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ===============================
+   ACTION BUTTONS (SCREEN ONLY)
+================================ */
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.actions button {
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-btn { background: #1976d2; color: #fff; }
+.paid-btn { background: #2e7d32; color: #fff; }
+.print-btn { background: #455a64; color: #fff; }
+.pdf-btn { background: #d32f2f; color: #fff; }
+
+/* ===============================
+   FOOTER NOTE
+================================ */
+.note {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 10px;
+  color: #c62828;
+}
+
+/* ======================================================
+   PRINT / PDF – A5 PERFECT FIX (VERY IMPORTANT SECTION)
+====================================================== */
+/* ================= PRINT FIX ================= */
+/* =========================
+   PRINT – FINAL & LOCKED
+   ========================= */
+@media print {
+
+  @page {
+    size: A5 portrait;
+    margin: 5mm;
+  }
+
+  html, body {
+    width: 148mm;
+    height: 210mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    overflow: hidden !important;
+  }
+
+  /* MAIN BILL */
+  .bill-container {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid red;
+    padding: 8px;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* KEEP ALL BORDERS */
+  input, select, table, th, td {
+    border: 1px solid red !important;
+    background: transparent !important;
+    color: #000 !important;
+    font-size: 10.5px;
+  }
+
+  /* REMOVE DROPDOWN ARROWS (but keep boxes) */
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 2px;
+  }
+
+  /* HIDE BUTTONS */
+  .actions,
+  button {
+    display: none !important;
+  }
+
+  /* PREVENT PAGE BREAKS */
+  table,
+  .eye-section,
+  .goods,
+  .summary {
+    page-break-inside: avoid !important;
+  }
+
+  /* FIX LINE HEIGHT */
+  * {
+    line-height: 1.2 !important;
+  }
+  .update-btn {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-left: 5px;
+}
+
+}
